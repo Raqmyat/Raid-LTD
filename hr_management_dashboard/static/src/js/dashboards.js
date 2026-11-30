@@ -2,7 +2,14 @@
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { Component, onWillStart, useState } from "@odoo/owl";
-import { downloadHrReport } from "@hr_management_dashboard/js/report_export";
+import { download } from "@web/core/network/download";
+
+function downloadHrReport(format, spec) {
+    return download({
+        url: `/hr_mgmt/export/${format}`,
+        data: { data: JSON.stringify(spec) },
+    });
+}
 
 class BaseDashboard extends Component {
     setup() {
