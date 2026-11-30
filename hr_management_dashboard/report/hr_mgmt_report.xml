@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- One generic "print" report used by every screen of the HR Reports app -->
+    <record id="paperformat_hr_mgmt_landscape" model="report.paperformat">
+        <field name="name">HR Reports - A4 Landscape</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">22</field>
+        <field name="margin_bottom">14</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">18</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_hr_mgmt_generic" model="ir.actions.report">
+        <field name="name">HR Report</field>
+        <field name="model">hr.mgmt.export</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">hr_management_dashboard.report_generic_doc</field>
+        <field name="report_file">hr_management_dashboard.report_generic_doc</field>
+        <field name="paperformat_id" ref="paperformat_hr_mgmt_landscape"/>
+    </record>
+
+    <template id="report_generic_doc">
+        <t t-call="web.html_container">
+            <t t-call="web.internal_layout">
+                <div class="page">
+                    <style>
+                        .o_hrm_pdf h3 { margin-bottom: 2px; }
+                        .o_hrm_pdf .o_hrm_sub { color: #6c757d; font-size: 11px; margin-bottom: 10px; }
+                        .o_hrm_pdf table { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 10.5px; }
+                        .o_hrm_pdf thead { display: table-header-group; }
+                        .o_hrm_pdf tr { page-break-inside: avoid; }
+                        .o_hrm_pdf th { background: #1F4E78; color: #fff; text-align: center; padding: 4px 5px; border: 1px solid #1F4E78; }
+                        .o_hrm_pdf td { padding: 3px 5px; border: 1px solid #c8c8c8; vertical-align: top; }
+                        .o_hrm_pdf td.o_right { text-align: right; white-space: nowrap; }
+                        .o_hrm_pdf tr.o_group td { font-weight: bold; background: #E9EEF7; }
+                        .o_hrm_pdf tr.o_group_0 td { background: #D9E2F3; }
+                        .o_hrm_pdf tr.o_total td { font-weight: bold; background: #BDD7EE; }
+                    </style>
+                    <div class="o_hrm_pdf">
+                        <h3 t-out="doc.get('title')"/>
+                        <div class="o_hrm_sub" t-out="doc.get('subtitle')"/>
+                        <t t-foreach="doc.get('tables', [])" t-as="tbl">
+                            <h5 t-if="tbl.get('title')" t-out="tbl['title']"/>
+                            <table>
+                                <thead>
+                                    <tr t-foreach="tbl['header_rows']" t-as="hrow">
+                                        <th t-foreach="hrow" t-as="hcell" t-att-colspan="hcell['span']" t-out="hcell['t']"/>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="tbl['rows']" t-as="row"
+                                        t-att-class="'o_group o_group_%s' % row['level'] if row['kind'] == 'group' else ('o_total' if row['kind'] == 'total' else '')">
+                                        <t t-foreach="row['cells']" t-as="cell">
+                                            <td t-att-class="'o_right' if (tbl['aligns'][cell_index] == 'right' or cell['n']) else ''"
+                                                t-att-style="'padding-left:%spx' % (5 + 14 * row['level']) if (cell_index == 0 and row['level']) else None">
+                                                <t t-out="cell['t']"/>
+                                            </td>
+                                        </t>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

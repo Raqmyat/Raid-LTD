@@ -4,7 +4,7 @@
         <field name="name">hr.skill.report.list</field>
         <field name="model">hr.skill.report</field>
         <field name="arch" type="xml">
-            <list string="Skills &amp; Certificates" action="action_open_employee" type="object"
+            <list js_class="hr_report_list" string="Skills &amp; Certificates" action="action_open_employee" type="object"
                   create="0" edit="0" delete="0"
                   decoration-danger="cert_status == 'expired'"
                   decoration-warning="cert_status in ('expiring', 'no_expiry')">
@@ -32,7 +32,7 @@
         <field name="name">hr.skill.report.pivot</field>
         <field name="model">hr.skill.report</field>
         <field name="arch" type="xml">
-            <pivot string="Skills &amp; Certificates">
+            <pivot js_class="hr_report_pivot" string="Skills &amp; Certificates">
                 <field name="skill_type_id" type="row"/>
                 <field name="skill_id" type="row"/>
                 <field name="cert_status" type="col"/>

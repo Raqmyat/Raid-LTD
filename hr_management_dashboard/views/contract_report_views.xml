@@ -5,7 +5,7 @@
         <field name="name">crm.client.contract.report.list</field>
         <field name="model">crm.client.contract</field>
         <field name="arch" type="xml">
-            <list string="Client Contracts Expiry" create="0" delete="0"
+            <list js_class="hr_report_list" string="Client Contracts Expiry" create="0" delete="0"
                   default_order="date_end asc"
                   decoration-danger="expiry_status == 'expired'"
                   decoration-warning="expiry_status == 'expiring'"
@@ -40,7 +40,7 @@
         <field name="name">crm.client.contract.report.pivot</field>
         <field name="model">crm.client.contract</field>
         <field name="arch" type="xml">
-            <pivot string="Client Contracts">
+            <pivot js_class="hr_report_pivot" string="Client Contracts">
                 <field name="partner_id" type="row"/>
                 <field name="date_end" type="col" interval="month"/>
                 <field name="monthly_value" type="measure"/>

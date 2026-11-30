@@ -2,11 +2,16 @@
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { Component, onWillStart, useState } from "@odoo/owl";
+import { downloadHrReport } from "@hr_management_dashboard/js/report_export";
 
 class BaseDashboard extends Component {
     setup() {
         this.orm = useService("orm");
         this.actionService = useService("action");
+    }
+
+    exportReport(format) {
+        return downloadHrReport(format, this.exportSpec());
     }
 
     openRecords(name, model, domain) {
@@ -34,6 +39,10 @@ export class EmployeeStatus extends BaseDashboard {
         this.state.data = await this.orm.call(
             "hr.mgmt.dashboard", "get_employee_status", [], { months: this.state.months }
         );
+    }
+
+    exportSpec() {
+        return { kind: "employee_status", months: this.state.months };
     }
 
     onMonthsChange(ev) {
@@ -68,6 +77,10 @@ export class IssuesDashboard extends BaseDashboard {
         onWillStart(async () => {
             this.state.data = await this.orm.call("hr.mgmt.dashboard", "get_issues", []);
         });
+    }
+
+    exportSpec() {
+        return { kind: "issues" };
     }
 
     openItem(item) {
