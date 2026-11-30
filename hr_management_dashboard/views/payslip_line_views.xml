@@ -4,7 +4,7 @@
         <field name="name">hr.payslip.line.report.list</field>
         <field name="model">hr.payslip.line</field>
         <field name="arch" type="xml">
-            <list string="Payroll Rules" action="action_open_payslip" type="object"
+            <list js_class="hr_report_list" string="Payroll Rules" action="action_open_payslip" type="object"
                   create="0" edit="0" delete="0" default_order="rpt_date_from desc, rpt_employee_id, sequence">
                 <field name="rpt_company_id" optional="show"/>
                 <field name="rpt_department_id" optional="show"/>

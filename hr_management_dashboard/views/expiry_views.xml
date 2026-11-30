@@ -5,7 +5,7 @@
         <field name="name">hr.employee.expiry.list</field>
         <field name="model">hr.employee</field>
         <field name="arch" type="xml">
-            <list string="Documents &amp; Contract Expiry" create="0" delete="0"
+            <list js_class="hr_report_list" string="Documents &amp; Contract Expiry" create="0" delete="0"
                   default_order="identification_expire asc, visa_expire asc, rpt_contract_end asc"
                   decoration-danger="(identification_expire and rpt_id_days_left &lt; 0) or (visa_expire and rpt_visa_days_left &lt; 0)"
                   decoration-warning="(identification_expire and rpt_id_days_left &gt;= 0 and rpt_id_days_left &lt;= 60) or (visa_expire and rpt_visa_days_left &gt;= 0 and rpt_visa_days_left &lt;= 60)">
