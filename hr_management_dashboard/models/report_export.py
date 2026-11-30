@@ -471,4 +471,4 @@ class ReportHrMgmtGeneric(models.AbstractModel):
 
     @api.model
     def _get_report_values(self, docids, data=None):
-        return {'doc': (data or {}).get('doc') or {}}
+        return {'hrm_doc': (data or {}).get('hrm_doc') or {}}

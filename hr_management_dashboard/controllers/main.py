@@ -33,7 +33,7 @@ class HrMgmtExportController(http.Controller):
             else:
                 report = request.env.ref('hr_management_dashboard.action_report_hr_mgmt_generic')
                 content, _report_type = report._render_qweb_pdf(
-                    report.report_name, res_ids=None, data={'doc': doc})
+                    report.report_name, res_ids=None, data={'hrm_doc': doc})
                 mimetype, ext = 'application/pdf', '.pdf'
 
             filename = osutil.clean_filename('%s%s' % (doc.get('title') or 'report', ext))

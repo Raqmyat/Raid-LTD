@@ -42,9 +42,9 @@
                         .o_hrm_pdf tr.o_total td { font-weight: bold; background: #BDD7EE; }
                     </style>
                     <div class="o_hrm_pdf">
-                        <h3 t-out="doc.get('title')"/>
-                        <div class="o_hrm_sub" t-out="doc.get('subtitle')"/>
-                        <t t-foreach="doc.get('tables', [])" t-as="tbl">
+                        <h3 t-out="hrm_doc.get('title')"/>
+                        <div class="o_hrm_sub" t-out="hrm_doc.get('subtitle')"/>
+                        <t t-foreach="hrm_doc.get('tables', [])" t-as="tbl">
                             <h5 t-if="tbl.get('title')" t-out="tbl['title']"/>
                             <table>
                                 <thead>
