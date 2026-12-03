@@ -6,8 +6,38 @@
         <field name="inherit_id" ref="hr_payroll.view_hr_payslip_tree"/>
         <field name="arch" type="xml">
             <field name="employee_id" position="after">
-                <field name="manual_worked_days" optional="show"/>
+                <field name="manual_worked_days" optional="show"
+                       readonly="state in ('validated', 'paid', 'cancel')"/>
             </field>
+        </field>
+    </record>
+
+    <!-- "New" in the (now inline-editable) payslip list opens the normal full payslip form -->
+    <record id="action_hr_payslip_new_form" model="ir.actions.act_window">
+        <field name="name">Payslip</field>
+        <field name="res_model">hr.payslip</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <!-- Click a row -> edit it inline (no need to open the payslip or select it).
+         Only the Worked Days column and the Actual Inputs tags stay editable;
+         every other column is forced read-only. A small arrow button on each row
+         still opens the full payslip form. -->
+    <record id="hr_payslip_tree_inline_edit_view" model="ir.ui.view">
+        <field name="name">hr.payslip.list.inline.edit</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="hr_payroll.view_hr_payslip_tree"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="editable">bottom</attribute>
+                <attribute name="open_form_view">1</attribute>
+                <attribute name="on_create">hr_payslip_worked_days_editable.action_hr_payslip_new_form</attribute>
+            </xpath>
+            <xpath expr="//list/field[@name!='manual_worked_days' and @name!='input_line_ids']" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </xpath>
         </field>
     </record>
 </odoo>
