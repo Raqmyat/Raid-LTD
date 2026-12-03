@@ -30,7 +30,6 @@
                 <field name="input_line_ids"
                        widget="many2many_tags"
                        optional="show"
-                       readonly="state in ('validated', 'paid', 'cancel')"
                        string="Actual Inputs"
                        domain="[('payslip_id', '=', id)]"
                        context="{'form_view_ref': 'hr_payslip_actual_inputs_tags.view_hr_payslip_input_quick_form', 'default_payslip_id': id, 'payslip_struct_id': struct_id}"
