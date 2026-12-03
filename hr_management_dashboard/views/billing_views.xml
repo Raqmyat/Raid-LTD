@@ -4,7 +4,7 @@
         <field name="name">hr.payslip.billing.status.list</field>
         <field name="model">hr.payslip.billing.status</field>
         <field name="arch" type="xml">
-            <list string="Payslip Billing Status" action="action_open_payslip" type="object"
+            <list js_class="hr_report_list" string="Payslip Billing Status" action="action_open_payslip" type="object"
                   create="0" edit="0" delete="0">
                 <field name="company_id" optional="show"/>
                 <field name="payslip_run_id"/>

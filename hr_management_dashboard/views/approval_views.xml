@@ -5,7 +5,7 @@
         <field name="name">hr.payslip.run.approval.status.list</field>
         <field name="model">hr.payslip.run</field>
         <field name="arch" type="xml">
-            <list string="Payroll Approval Status" create="0" delete="0"
+            <list js_class="hr_report_list" string="Payroll Approval Status" create="0" delete="0"
                   default_order="date_start desc, id desc"
                   decoration-muted="rpt_stage in ('empty', 'draft')"
                   decoration-success="rpt_stage == 'closed'">
@@ -77,7 +77,7 @@
         <field name="name">hr.payslip.approval.status.list</field>
         <field name="model">hr.payslip</field>
         <field name="arch" type="xml">
-            <list string="Payslips Approval Status" create="0" delete="0"
+            <list js_class="hr_report_list" string="Payslips Approval Status" create="0" delete="0"
                   default_order="date_from desc, payslip_run_id, employee_id"
                   decoration-muted="state == 'cancel'">
                 <field name="company_id" optional="show"/>

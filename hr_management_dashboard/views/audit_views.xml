@@ -4,7 +4,7 @@
         <field name="name">hr.audit.log.list</field>
         <field name="model">hr.audit.log</field>
         <field name="arch" type="xml">
-            <list string="User Actions" action="action_open_record" type="object" create="0" edit="0" delete="0">
+            <list js_class="hr_report_list" string="User Actions" action="action_open_record" type="object" create="0" edit="0" delete="0">
                 <field name="log_date"/>
                 <field name="user_id"/>
                 <field name="action" widget="badge"

@@ -24,10 +24,13 @@
         'views/billing_views.xml',
         'views/dashboard_views.xml',
         'views/menus.xml',
+        'report/hr_mgmt_report.xml',
     ],
     'assets': {
         'web.assets_backend': [
+            'hr_management_dashboard/static/src/js/report_export.js',
             'hr_management_dashboard/static/src/js/dashboards.js',
+            'hr_management_dashboard/static/src/xml/report_export.xml',
             'hr_management_dashboard/static/src/xml/dashboards.xml',
             'hr_management_dashboard/static/src/scss/dashboards.scss',
         ],
