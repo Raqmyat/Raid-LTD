@@ -4,7 +4,7 @@
         <field name="name">hr.employee.data.issue.list</field>
         <field name="model">hr.employee.data.issue</field>
         <field name="arch" type="xml">
-            <list js_class="hr_report_list" string="Missing Employee Data" action="action_open_employee" type="object"
+            <list string="Missing Employee Data" action="action_open_employee" type="object"
                   create="0" edit="0" delete="0">
                 <field name="company_id"/>
                 <field name="department_id"/>

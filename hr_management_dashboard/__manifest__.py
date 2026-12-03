@@ -1,6 +1,6 @@
 {
     'name': 'HR Management Dashboard & Reports',
-    'version': '19.0.2.1.0',
+    'version': '19.0.2.2.0',
     'category': 'Human Resources',
     'summary': 'Interactive HR dashboards, ID / visa / contract / skill-certificate expiry, client contracts, '
                'payroll reports by approval status, user activity audit and pending/missing-data reports',
@@ -24,13 +24,10 @@
         'views/billing_views.xml',
         'views/dashboard_views.xml',
         'views/menus.xml',
-        'report/hr_mgmt_report.xml',
     ],
     'assets': {
         'web.assets_backend': [
-            'hr_management_dashboard/static/src/js/report_export.js',
             'hr_management_dashboard/static/src/js/dashboards.js',
-            'hr_management_dashboard/static/src/xml/report_export.xml',
             'hr_management_dashboard/static/src/xml/dashboards.xml',
             'hr_management_dashboard/static/src/scss/dashboards.scss',
         ],

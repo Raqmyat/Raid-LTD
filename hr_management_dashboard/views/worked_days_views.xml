@@ -4,8 +4,9 @@
     <record id="view_worked_days_report_list" model="ir.ui.view">
         <field name="name">hr.payslip.worked.days.report.list</field>
         <field name="model">hr.payslip</field>
+        <field name="priority">99</field>
         <field name="arch" type="xml">
-            <list js_class="hr_report_list" string="Worked Days by Period" create="0" delete="0"
+            <list string="Worked Days by Period" create="0" delete="0"
                   default_order="date_from desc, employee_id"
                   decoration-muted="state == 'cancel'">
                 <field name="company_id" optional="show"/>
@@ -29,6 +30,7 @@
     <record id="view_worked_days_report_pivot" model="ir.ui.view">
         <field name="name">hr.payslip.worked.days.report.pivot</field>
         <field name="model">hr.payslip</field>
+        <field name="priority">99</field>
         <field name="arch" type="xml">
             <pivot string="Worked Days by Period">
                 <field name="employee_id" type="row"/>
@@ -41,6 +43,7 @@
     <record id="view_worked_days_report_search" model="ir.ui.view">
         <field name="name">hr.payslip.worked.days.report.search</field>
         <field name="model">hr.payslip</field>
+        <field name="priority">99</field>
         <field name="arch" type="xml">
             <search string="Worked Days by Period">
                 <field name="employee_id"/>

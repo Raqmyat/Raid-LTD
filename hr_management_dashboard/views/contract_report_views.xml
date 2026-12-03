@@ -5,7 +5,7 @@
         <field name="name">crm.client.contract.report.list</field>
         <field name="model">crm.client.contract</field>
         <field name="arch" type="xml">
-            <list js_class="hr_report_list" string="Client Contracts Expiry" create="0" delete="0"
+            <list string="Client Contracts Expiry" create="0" delete="0"
                   default_order="date_end asc"
                   decoration-danger="expiry_status == 'expired'"
                   decoration-warning="expiry_status == 'expiring'"

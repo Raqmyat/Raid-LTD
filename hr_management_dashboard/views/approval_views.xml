@@ -5,7 +5,7 @@
         <field name="name">hr.payslip.run.approval.status.list</field>
         <field name="model">hr.payslip.run</field>
         <field name="arch" type="xml">
-            <list js_class="hr_report_list" string="Payroll Approval Status" create="0" delete="0"
+            <list string="Payroll Approval Status" create="0" delete="0"
                   default_order="date_start desc, id desc"
                   decoration-muted="rpt_stage in ('empty', 'draft')"
                   decoration-success="rpt_stage == 'closed'">
@@ -76,8 +76,9 @@
     <record id="view_payslip_approval_list" model="ir.ui.view">
         <field name="name">hr.payslip.approval.status.list</field>
         <field name="model">hr.payslip</field>
+        <field name="priority">99</field>
         <field name="arch" type="xml">
-            <list js_class="hr_report_list" string="Payslips Approval Status" create="0" delete="0"
+            <list string="Payslips Approval Status" create="0" delete="0"
                   default_order="date_from desc, payslip_run_id, employee_id"
                   decoration-muted="state == 'cancel'">
                 <field name="company_id" optional="show"/>
@@ -101,6 +102,7 @@
     <record id="view_payslip_approval_pivot" model="ir.ui.view">
         <field name="name">hr.payslip.approval.status.pivot</field>
         <field name="model">hr.payslip</field>
+        <field name="priority">99</field>
         <field name="arch" type="xml">
             <pivot string="Payslips Approval Status">
                 <field name="payslip_run_id" type="row"/>
@@ -112,6 +114,7 @@
     <record id="view_payslip_approval_search" model="ir.ui.view">
         <field name="name">hr.payslip.approval.status.search</field>
         <field name="model">hr.payslip</field>
+        <field name="priority">99</field>
         <field name="arch" type="xml">
             <search string="Payslips Approval Status">
                 <field name="employee_id"/>

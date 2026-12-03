@@ -4,13 +4,7 @@
     <t t-name="hr_management_dashboard.EmployeeStatus">
         <div class="o_hrm_dashboard p-3 overflow-auto">
             <t t-if="state.data">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h2 class="mb-0">Employee Status Report</h2>
-                    <div class="d-flex gap-1 d-print-none">
-                        <button type="button" class="btn btn-secondary" t-on-click="() => this.exportReport('pdf')"><i class="fa fa-print me-1"/>Print</button>
-                        <button type="button" class="btn btn-secondary" t-on-click="() => this.exportReport('xlsx')"><i class="fa fa-file-excel-o me-1"/>Excel</button>
-                    </div>
-                </div>
+                <h2 class="mb-3">Employee Status Report</h2>
 
                 <div class="o_hrm_cards">
                     <div class="o_hrm_card" t-on-click="() => this.openEmployees('All Employees', [])">
@@ -82,13 +76,7 @@
     <t t-name="hr_management_dashboard.Issues">
         <div class="o_hrm_dashboard p-3 overflow-auto">
             <t t-if="state.data">
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                    <h2 class="mb-0">Issues &amp; Pending Tasks</h2>
-                    <div class="d-flex gap-1 d-print-none">
-                        <button type="button" class="btn btn-secondary" t-on-click="() => this.exportReport('pdf')"><i class="fa fa-print me-1"/>Print</button>
-                        <button type="button" class="btn btn-secondary" t-on-click="() => this.exportReport('xlsx')"><i class="fa fa-file-excel-o me-1"/>Excel</button>
-                    </div>
-                </div>
+                <h2 class="mb-1">Issues &amp; Pending Tasks</h2>
                 <p class="text-muted">
                     "Overdue" = pending longer than <t t-out="state.data.overdue_days"/> days
                     (system parameter <code>hr_management_dashboard.overdue_days</code>).
