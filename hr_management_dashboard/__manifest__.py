@@ -1,15 +1,17 @@
 {
     'name': 'HR Management Dashboard & Reports',
-    'version': '19.0.2.0.0',
+    'version': '19.0.2.1.0',
     'category': 'Human Resources',
     'summary': 'Interactive HR dashboards, ID / visa / contract / skill-certificate expiry, client contracts, '
                'payroll reports by approval status, user activity audit and pending/missing-data reports',
     'depends': ['hr', 'hr_holidays', 'hr_attendance', 'hr_skills', 'hr_payroll',
                 'hr_approval_workflow', 'hr_payslip_worked_days_editable',
+                'hr_payslip_actual_inputs_tags',
                 'sale_purchase_employee_salaries', 'crm_client_contract'],
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',
+        'views/payslip_list_restore.xml',
         'views/payslip_line_views.xml',
         'views/audit_views.xml',
         'views/missing_data_views.xml',
