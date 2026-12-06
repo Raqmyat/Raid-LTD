@@ -144,6 +144,12 @@ class HrPayslip(models.Model):
         targets.extend((s, s) for s in self.filtered(lambda p: not p.payslip_run_id))
         return targets
 
+    def _approval_activity_scope(self, target, covered):
+        # an activity on a pay run reflects ALL of its payslips, not only the ones just moved
+        if target._name == 'hr.payslip.run':
+            return target.slip_ids
+        return covered
+
     def _approval_check_transition(self, key):
         if key == 'submit':
             empty = self.filtered(lambda p: not p.line_ids)

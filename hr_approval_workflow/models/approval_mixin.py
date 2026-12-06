@@ -321,9 +321,74 @@ class ApprovalMixin(models.AbstractModel):
         """[(record to post on, records it covers)] - one message per target."""
         return [(rec, rec) for rec in self]
 
+    # ------------------------------------------------------------------
+    # activities: a To-Do for every person who has to act now. The standard
+    # activity assignment sends the email / inbox message to the assignee.
+    # ------------------------------------------------------------------
+    def _approval_activity_scope(self, target, covered):
+        """Records whose status decides the activities scheduled on `target`."""
+        return covered
+
+    def _approval_sync_activities(self):
+        """Make the activities on each target match who has to act now: new ones for
+        the people whose turn it is, kept (not re-sent) while they are still waiting,
+        removed once nothing is waiting for them any more."""
+        act_type = self.env.ref(
+            'hr_approval_workflow.mail_activity_type_approval', raise_if_not_found=False)
+        if not act_type:
+            return
+        Step = self.env['approval.step']
+        for target, covered in self._approval_notify_targets():
+            if not hasattr(target, 'activity_schedule'):
+                continue
+            try:
+                with self.env.cr.savepoint():
+                    scope = self._approval_activity_scope(target, covered)
+                    waiting = {}  # user -> {status: records}
+                    for state in set(scope.mapped(self._approval_field)):
+                        role = NOTIFY_ROLE.get(state) if state not in ('cancel', 'refused') else None
+                        step = Step._get_step(self._name, role) if role else None
+                        if not step or not step.notify:
+                            continue
+                        recs = scope.filtered(lambda r, s=state: r._approval_cur() == s)
+                        for user in step._get_users() - self.env.user:
+                            waiting.setdefault(user, {})[state] = recs
+                    target_sudo = target.sudo()
+                    existing = {}
+                    for act in target_sudo.activity_ids.filtered(
+                            lambda a: a.activity_type_id == act_type):
+                        if act.user_id in existing:
+                            act.unlink()
+                        else:
+                            existing[act.user_id] = act
+                    for user, states in waiting.items():
+                        parts = []
+                        for state, recs in states.items():
+                            names = [r._approval_notify_name() for r in recs]
+                            names_txt = ", ".join(names[:8]) + (" ..." if len(names) > 8 else "")
+                            text = _("%(n)s record(s) are waiting for your action (status: %(s)s).",
+                                     n=len(recs), s=recs[0]._approval_label(state))
+                            parts.append(Markup("<p>%s</p><p>%s</p>") % (text, names_txt))
+                        note = Markup("").join(parts)
+                        act = existing.pop(user, None)
+                        if act:
+                            act.write({'note': note})
+                        else:
+                            target_sudo.activity_schedule(
+                                'hr_approval_workflow.mail_activity_type_approval',
+                                summary=_("Approval needed: %s", self._description or self._name),
+                                note=note,
+                                user_id=user.id,
+                            )
+                    for act in existing.values():  # nothing is waiting for them any more
+                        act.unlink()
+            except Exception:  # an activity must never block the approval
+                _logger.warning("Approval activity failed", exc_info=True)
+
     def _approval_notify(self):
         if self.env.context.get('approval_no_notify') or not self:
             return
+        self._approval_sync_activities()
         Step = self.env['approval.step']
         by_state = {}
         for rec in self:

@@ -30,6 +30,7 @@ Draft -> Submitted -> Operations Approved -> HR Approved -> (Finance -> (CEO)) -
         'security/security.xml',
         'security/ir.model.access.csv',
         'data/approval_step_data.xml',
+        'data/approval_activity_data.xml',
         'views/approval_step_views.xml',
         'wizard/approval_wizard_views.xml',
         'views/hr_payslip_views.xml',
