@@ -325,6 +325,10 @@ class ApprovalMixin(models.AbstractModel):
     # activities: a To-Do for every person who has to act now. The standard
     # activity assignment sends the email / inbox message to the assignee.
     # ------------------------------------------------------------------
+    def _approval_activity_targets(self):
+        """[(record to schedule on, records it covers)] - same as the notifications by default."""
+        return self._approval_notify_targets()
+
     def _approval_activity_scope(self, target, covered):
         """Records whose status decides the activities scheduled on `target`."""
         return covered
@@ -338,7 +342,7 @@ class ApprovalMixin(models.AbstractModel):
         if not act_type:
             return
         Step = self.env['approval.step']
-        for target, covered in self._approval_notify_targets():
+        for target, covered in self._approval_activity_targets():
             if not hasattr(target, 'activity_schedule'):
                 continue
             try:

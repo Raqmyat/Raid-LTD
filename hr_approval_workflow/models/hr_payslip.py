@@ -144,6 +144,13 @@ class HrPayslip(models.Model):
         targets.extend((s, s) for s in self.filtered(lambda p: not p.payslip_run_id))
         return targets
 
+    def _approval_activity_targets(self):
+        # the pay run (one summary activity per person) AND every payslip itself
+        targets = self._approval_notify_targets()
+        done = {t.id for t, c in targets if t._name == 'hr.payslip'}
+        targets.extend((s, s) for s in self if s.id not in done)
+        return targets
+
     def _approval_activity_scope(self, target, covered):
         # an activity on a pay run reflects ALL of its payslips, not only the ones just moved
         if target._name == 'hr.payslip.run':
