@@ -37,6 +37,11 @@ Draft -> Submitted -> Operations Approved -> HR Approved -> (Finance -> (CEO)) -
         'views/payslip_run_actions.xml',
         'views/default_filter.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'hr_approval_workflow/static/src/js/activity_menu.js',
+        ],
+    },
     'installable': True,
     'application': False,
     'license': 'LGPL-3',
