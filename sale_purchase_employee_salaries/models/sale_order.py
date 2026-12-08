@@ -1,29 +1,10 @@
 # -*- coding: utf-8 -*-
-from odoo import api, fields, models
+from odoo import fields, models
 
 
 class SaleOrder(models.Model):
     _name = 'sale.order'
     _inherit = ['sale.order', 'salary.matrix.mixin']
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        orders = super().create(vals_list)
-        orders._sync_combo_employee()
-        return orders
-
-    def write(self, vals):
-        res = super().write(vals)
-        if 'order_line' in vals:
-            self._sync_combo_employee()
-        return res
-
-    def _sync_combo_employee(self):
-        """مكونات الكومبو تاخد موظف سطر الكومبو الأساسي."""
-        for line in self.order_line.filtered('combo_item_id'):
-            employee = line.linked_line_id.employee_id
-            if employee and line.employee_id != employee:
-                line.employee_id = employee
 
     def action_open_salary_wizard(self):
         self.ensure_one()
