@@ -28,7 +28,7 @@
         </xpath>
 
         <xpath expr="//td[@name='td_product_subtotal']" position="before">
-            <t t-if="doc.is_salaries and doc.payslip_run_id and line.employee_id">
+            <t t-if="doc.is_salaries and doc.payslip_run_id and line.employee_id and line._is_salary_values_line()">
                 <t t-set="emp_row"
                    t-value="salary_matrix['rows_by_employee'].get(line.employee_id.id)"/>
                 <t t-if="emp_row">
