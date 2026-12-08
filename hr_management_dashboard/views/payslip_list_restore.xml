@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Safeguard: the two payslip-list extensions (Worked Days column and the
+         Actual Inputs tags) belong to other modules. Updating this module must
+         never leave them hidden, so it (1) depends on both modules (see manifest)
+         and (2) re-activates their views on every update. No new columns are
+         added here, so nothing can show twice. -->
+    <record id="hr_payslip_worked_days_editable.hr_payslip_tree_worked_days_view" model="ir.ui.view">
+        <field name="active" eval="True"/>
+    </record>
+    <record id="hr_payslip_actual_inputs_tags.hr_payslip_tree_actual_inputs_view" model="ir.ui.view">
+        <field name="active" eval="True"/>
+    </record>
+    <record id="hr_payslip_actual_inputs_tags.view_hr_payslip_input_quick_form" model="ir.ui.view">
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

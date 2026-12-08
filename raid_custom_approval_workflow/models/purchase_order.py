@@ -9,6 +9,15 @@ class PurchaseOrder(models.Model):
     raid_linked_so_id = fields.Many2one('sale.order', string="Linked Sales Order")
     use_purchase_approval_cycle = fields.Boolean(compute='_compute_use_purchase_approval_cycle')
 
+    # Tracks which branch of the approval cycle this order took after the HR
+    # Manager's decision, purely so the status bar can show only the relevant
+    # path instead of mixing both branches together.
+    approval_path = fields.Selection(selection=[
+        ('hr', 'HR (Approve & Close)'),
+        ('finance', 'Finance'),
+        ('legal', 'Legal'),
+    ], copy=False)
+
     def _compute_use_purchase_approval_cycle(self):
         enabled = self.env['ir.config_parameter'].sudo().get_param('raid_custom_approval_workflow.use_purchase_approval_cycle')
         for order in self:
@@ -26,16 +35,19 @@ class PurchaseOrder(models.Model):
         ('sent', 'RFQ Sent'),
         ('to approve', 'To Approve'),
         # --- Custom purchase approval cycle ---
-        ('submitted', 'Pending Ops Manager Approval'),
-        ('to_hr', 'Pending HR Manager Decision'),
-        ('to_finance', 'Pending Finance Approval'),
-        ('to_ceo_finance', 'Pending CEO Approval (Finance path)'),
-        ('finance_done', 'Finance Approved - Ready for Payment'),
-        ('to_legal', 'Pending Legal Approval'),
-        ('to_audit', 'Pending Audit Approval'),
-        ('to_cfo', 'Pending CFO Approval'),
-        ('to_ceo_cfo', 'Pending CEO Approval (CFO path)'),
-        ('cfo_done', 'CFO Approved - Ready for Purchase Order'),
+        ('submitted', 'Ops Manager'),
+        ('to_hr', 'HR Manager'),
+        ('hr_done', 'Ready for Invoicing'),
+        ('to_finance', 'Finance'),
+        ('to_ceo_finance', 'CEO'),
+        ('finance_done', 'Ready for Payment'),
+        ('ceo_done_finance', 'CEO Approved'),
+        ('to_legal', 'Legal'),
+        ('to_audit', 'Audit'),
+        ('to_cfo', 'Finance'),
+        ('to_ceo_cfo', 'CEO'),
+        ('cfo_done', 'Ready for PO'),
+        ('ceo_done_cfo', 'CEO Approved'),
         # --- Standard Odoo states ---
         ('purchase', 'Purchase Order'),
         ('done', 'Locked'),
@@ -44,7 +56,7 @@ class PurchaseOrder(models.Model):
 
     # States from which the order is fully approved and only needs the final
     # "Confirm" click to turn into an actual Purchase Order.
-    _READY_TO_CONFIRM_STATES = ('finance_done', 'cfo_done')
+    _READY_TO_CONFIRM_STATES = ('hr_done', 'finance_done', 'cfo_done', 'ceo_done_finance', 'ceo_done_cfo')
 
     # All "pending approval" states - used to show/hide the Reject button.
     _PENDING_STATES = ('submitted', 'to_hr', 'to_finance', 'to_ceo_finance', 'to_legal', 'to_audit', 'to_cfo', 'to_ceo_cfo')
@@ -100,6 +112,7 @@ class PurchaseOrder(models.Model):
     # ------------------------------------------------------------------
     def action_hr_send_to_finance(self):
         self.state = 'to_finance'
+        self.approval_path = 'finance'
         self._create_approval_activity(
             'raid_custom_approval_workflow.group_purchase_finance',
             _('Purchase Order pending Finance Approval: %s', self.name)
@@ -107,10 +120,21 @@ class PurchaseOrder(models.Model):
 
     def action_hr_send_to_legal(self):
         self.state = 'to_legal'
+        self.approval_path = 'legal'
         self._create_approval_activity(
             'raid_custom_approval_workflow.group_purchase_legal',
             _('Purchase Order pending Legal Approval: %s', self.name)
         )
+
+    # ------------------------------------------------------------------
+    # Path C: HR Manager approves and closes the cycle right away -> the
+    # order skips Finance/Legal entirely and is immediately ready for the
+    # final "Confirm" click, which makes it ready for invoicing.
+    # ------------------------------------------------------------------
+    def action_hr_approve_close(self):
+        self.state = 'hr_done'
+        self.approval_path = 'hr'
+        self._clear_approval_activities()
 
     # ------------------------------------------------------------------
     # Path A: Finance approves directly -> DONE, ready for payment.
@@ -128,7 +152,7 @@ class PurchaseOrder(models.Model):
         )
 
     def action_ceo_approve_from_finance(self):
-        self.state = 'finance_done'
+        self.state = 'ceo_done_finance'
         self._clear_approval_activities()
 
     # ------------------------------------------------------------------
@@ -146,7 +170,7 @@ class PurchaseOrder(models.Model):
         self.state = 'to_cfo'
         self._create_approval_activity(
             'raid_custom_approval_workflow.group_purchase_finance',
-            _('Purchase Order pending CFO Approval: %s', self.name)
+            _('Purchase Order pending Finance Approval: %s', self.name)
         )
 
     def action_cfo_approve(self):
@@ -161,15 +185,54 @@ class PurchaseOrder(models.Model):
         )
 
     def action_ceo_approve_from_cfo(self):
-        self.state = 'cfo_done'
+        self.state = 'ceo_done_cfo'
         self._clear_approval_activities()
 
     # ------------------------------------------------------------------
-    # Reject - available at any pending stage, sends back to draft.
+    # Reject - sends the order back exactly one step, to whoever made the
+    # previous decision (not to Draft), and re-notifies them with a new
+    # "To-do" activity so they know it came back.
     # ------------------------------------------------------------------
+    _REJECT_MAP = {
+        'submitted': ('draft', None, 'Purchase Order returned to Draft for correction: %s'),
+        'to_hr': ('submitted', 'raid_custom_approval_workflow.group_purchase_ops_manager',
+                  'Purchase Order returned - pending Ops Manager Approval: %s'),
+        'to_finance': ('to_hr', 'raid_custom_approval_workflow.group_purchase_hr',
+                       'Purchase Order returned - pending HR Manager Decision: %s'),
+        'to_ceo_finance': ('to_finance', 'raid_custom_approval_workflow.group_purchase_finance',
+                            'Purchase Order returned - pending Finance Approval: %s'),
+        'to_legal': ('to_hr', 'raid_custom_approval_workflow.group_purchase_hr',
+                     'Purchase Order returned - pending HR Manager Decision: %s'),
+        'to_audit': ('to_legal', 'raid_custom_approval_workflow.group_purchase_legal',
+                     'Purchase Order returned - pending Legal Approval: %s'),
+        'to_cfo': ('to_audit', 'raid_custom_approval_workflow.group_purchase_audit',
+                   'Purchase Order returned - pending Audit Approval: %s'),
+        'to_ceo_cfo': ('to_cfo', 'raid_custom_approval_workflow.group_purchase_finance',
+                       'Purchase Order returned - pending Finance Approval: %s'),
+    }
+
     def action_reject(self):
-        self.state = 'draft'
-        self._clear_approval_activities()
+        for order in self:
+            mapping = order._REJECT_MAP.get(order.state)
+            if not mapping:
+                # Unknown/unmapped state - fall back to the old safe behavior.
+                order.state = 'draft'
+                order._clear_approval_activities()
+                continue
+
+            previous_state, group_xml_id, summary = mapping
+            order.state = previous_state
+            if group_xml_id:
+                order._create_approval_activity(group_xml_id, _(summary, order.name))
+            else:
+                # No group for Draft - notify whoever originally created it.
+                order._clear_approval_activities()
+                if order.create_uid:
+                    order.activity_schedule(
+                        'mail.mail_activity_data_todo',
+                        summary=_(summary, order.name),
+                        user_id=order.create_uid.id,
+                    )
 
     # ------------------------------------------------------------------
     # Final confirmation - only allowed once fully approved via either path.

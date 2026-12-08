@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- List reports: Print (PDF) + Excel -->
+    <t t-name="hr_management_dashboard.ListView.Buttons">
+        <div class="o_hrm_export_buttons d-flex gap-1">
+            <button type="button" class="btn btn-secondary o_hrm_print" t-on-click="() => this.onExportReport('pdf')"
+                    data-tooltip="Print (PDF)">
+                <i class="fa fa-print me-1"/>Print
+            </button>
+            <button type="button" class="btn btn-secondary o_hrm_excel" t-on-click="() => this.onExportReport('xlsx')"
+                    data-tooltip="Export to Excel">
+                <i class="fa fa-file-excel-o me-1"/>Excel
+            </button>
+        </div>
+    </t>
+
+
+</templates>
