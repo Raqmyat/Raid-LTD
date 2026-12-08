@@ -25,6 +25,11 @@ class AccountMoveLine(models.Model):
         compute='_compute_salary_gross_subtotal',
     )
 
+    def _is_salary_values_line(self):
+        self.ensure_one()
+        sale_line = self.sale_line_ids[:1]
+        return not sale_line or sale_line._is_salary_values_line()
+
     @api.depends('price_subtotal', 'salary_allocated')
     def _compute_salary_gross_subtotal(self):
         for line in self:
